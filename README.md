@@ -6,7 +6,7 @@ Desktop notifications, attention chimes, and Telegram messages for
 Get a toast, a chime, and a Telegram message when OpenCode finishes a task or
 needs your input.
 
-[Download the PDF installation guide](docs/install-guide.pdf)
+[Installation guide (PDF)](docs/install-guide.pdf) · [Project journey (PDF)](docs/journey.pdf)
 
 ## Quick start
 

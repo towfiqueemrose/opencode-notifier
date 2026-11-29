@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenCode Notifier — Project Journey</title>
+<meta name="author" content="Towfique Emrose">
+<meta name="description" content="The journey from a local OpenCode alert plugin to a shareable notifier package with Telegram controls.">
+<meta name="keywords" content="OpenCode, plugin, Telegram, notifications, project journey">
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 15mm 17mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: #172033;
+    background: #ffffff;
+    font-family: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-size: 10.4pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a { color: #0f766e; text-decoration: none; }
+  code, pre { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, monospace; }
+  h1 { font-size: 30pt; line-height: 1.05; margin: 4px 0 8px; letter-spacing: -0.025em; }
+  h2 { font-size: 16pt; margin: 0 0 8px; letter-spacing: -0.015em; break-after: avoid; }
+  h3 { font-size: 11.6pt; margin: 14px 0 5px; break-after: avoid; }
+  p { margin: 0 0 8px; break-inside: avoid; }
+  ul, ol { margin: 4px 0 9px; padding-left: 18px; }
+  li { margin: 3px 0; }
+  .muted { color: #64748b; }
+  .small { font-size: 9pt; }
+  .cover {
+    border: 1px solid #dbe3ea;
+    border-radius: 18px;
+    padding: 24px 24px 20px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(79, 70, 229, 0.12), transparent 38%),
+      radial-gradient(circle at 0% 100%, rgba(15, 118, 110, 0.12), transparent 42%),
+      #ffffff;
+    position: relative;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  .eyebrow {
+    font-size: 9pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #0f766e;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    font-size: 12.5pt;
+    color: #4b5563;
+    max-width: 158mm;
+    margin: 0 0 14px;
+  }
+  .cover-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .pill {
+    border: 1px solid #d8e0e8;
+    background: #f8fafc;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 8.6pt;
+    color: #475569;
+  }
+  .pill strong { color: #0f766e; }
+  .journey-strip {
+    display: flex;
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .journey-strip span {
+    height: 6px;
+    flex: 1;
+    border-radius: 99px;
+    background: #e2e8f0;
+  }
+  .journey-strip span:nth-child(1) { background: #0f766e; }
+  .journey-strip span:nth-child(2) { background: #14b8a6; }
+  .journey-strip span:nth-child(3) { background: #6366f1; }
+  .journey-strip span:nth-child(4) { background: #f59e0b; }
+  .section { margin-top: 15px; }
+  .page-break { break-before: page; }
+  .keep { break-inside: avoid; }
+  .milestones {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .milestone {
+    border: 1px solid #e1e7ee;
+    border-radius: 11px;
+    padding: 10px 10px 9px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .milestone .num {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    text-transform: uppercase;
+  }
+  .milestone .title {
+    font-weight: 700;
+    font-size: 10pt;
+    margin: 3px 0 2px;
+  }
+  .milestone .desc { font-size: 8.6pt; color: #64748b; line-height: 1.4; }
+  .timeline {
+    position: relative;
+    margin: 10px 0 4px 4px;
+    padding-left: 22px;
+    border-left: 2px solid #dbe3ea;
+  }
+  .tl-item {
+    position: relative;
+    margin: 0 0 13px;
+    break-inside: avoid;
+  }
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: -29px;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #0f766e;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px #0f766e;
+  }
+  .tl-date {
+    font-size: 8.4pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #0f766e;
+    text-transform: uppercase;
+  }
+  .tl-title { font-weight: 700; font-size: 11pt; margin: 2px 0 3px; }
+  .tl-text { color: #475569; font-size: 9.4pt; }
+  .chapter-tag {
+    display: inline-block;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #4f46e5;
+    margin-bottom: 3px;
+    break-after: avoid;
+  }
+  .quote {
+    border-left: 4px solid #14b8a6;
+    background: #f0fdfa;
+    border-radius: 0 10px 10px 0;
+    padding: 9px 12px;
+    margin: 10px 0;
+    color: #134e4a;
+    font-size: 10pt;
+    break-inside: avoid;
+  }
+  .quote strong { color: #0f766e; }
+  .callout {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    break-inside: avoid;
+    font-size: 9.8pt;
+  }
+  .callout.info { background: #f0fdfa; border: 1px solid #99f6e4; }
+  .callout.warn { background: #fffbeb; border: 1px solid #fcd34d; }
+  .callout strong { display: block; margin-bottom: 2px; }
+  pre {
+    background: #0f172a;
+    color: #e8eef7;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 8.9pt;
+    line-height: 1.4;
+    overflow: hidden;
+    margin: 7px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    break-inside: avoid;
+  }
+  pre .prompt { color: #7dd3c7; }
+  code.inline {
+    background: #eef2f7;
+    border: 1px solid #e1e7ee;
+    border-radius: 5px;
+    padding: 0 4px;
+    font-size: 8.9pt;
+    color: #0f172a;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 5px;
+    font-size: 9.2pt;
+    break-inside: avoid;
+  }
+  th {
+    text-align: left;
+    background: #0f766e;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 6px 8px;
+    font-size: 8.7pt;
+  }
+  td { border-bottom: 1px solid #e5eaf0; padding: 6px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td strong { color: #0f172a; }
+  td code.inline { white-space: nowrap; }
+  .arch {
+    border: 1px solid #e1e7ee;
+    border-radius: 13px;
+    padding: 12px;
+    background: #fbfdff;
+    margin: 10px 0;
+    break-inside: avoid;
+  }
+  .arch-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .arch-box {
+    flex: 1;
+    border: 1px solid #dbe3ea;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 9px 10px;
+    min-height: 58px;
+  }
+  .arch-box.accent { border-color: #99d5cc; background: #f7fffd; }
+  .arch-box.indigo { border-color: #c7d2fe; background: #eef2ff; }
+  .arch-box.amber { border-color: #fde68a; background: #fffbeb; }
+  .arch-box .label {
+    font-size: 7.8pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: 3px;
+  }
+  .arch-box.indigo .label { color: #4f46e5; }
+  .arch-box.amber .label { color: #b45309; }
+  .arch-box .title { font-weight: 700; font-size: 9.8pt; }
+  .arch-box .sub { font-size: 8.4pt; color: #64748b; margin-top: 2px; line-height: 1.35; }
+  .arch-arrow {
+    align-self: center;
+    color: #94a3b8;
+    font-size: 16pt;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .arch-caption { font-size: 8.4pt; color: #64748b; margin-top: 7px; }
+  .divider { height: 1px; background: #e5eaf0; margin: 14px 0; }
+  .footer {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #e5eaf0;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #64748b;
+    font-size: 8.4pt;
+  }
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    break-inside: avoid;
+  }
+  .lesson {
+    border: 1px solid #e1e7ee;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .lesson .n {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #4f46e5;
+    letter-spacing: 0.08em;
+  }
+  .lesson .t { font-weight: 700; font-size: 10pt; margin: 2px 0 2px; }
+  .lesson .d { font-size: 9pt; color: #64748b; }
+  .final-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 12px;
+    break-inside: avoid;
+  }
+  .panel {
+    border: 1px solid #e1e7ee;
+    border-radius: 12px;
+    padding: 12px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .panel h3 { margin-top: 0; }
+  .tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 7.8pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: #e6fffb;
+    color: #0f766e;
+    border: 1px solid #99f6e4;
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="eyebrow">Project journey · November 2026</div>
+  <h1>OpenCode Notifier</h1>
+  <p class="subtitle">From a local completion chime to a shareable OpenCode plugin with toast, sound, Telegram, and a reliable off switch.</p>
+  <div class="cover-meta">
+    <span class="pill">Journey <strong>Nov 24 – Nov 29, 2026</strong></span>
+    <span class="pill">Release <strong>v1.0.2</strong></span>
+    <span class="pill"><strong>github.com/towfiqueemrose/opencode-notifier</strong></span>
+  </div>
+  <div class="journey-strip"><span></span><span></span><span></span><span></span></div>
+</section>
+
+<div class="section keep">
+  <h2>The journey at a glance</h2>
+  <div class="milestones">
+    <div class="milestone">
+      <div class="num">01 · Verify</div>
+      <div class="title">Prove the alerts</div>
+      <div class="desc">Toast, chime, and Telegram were tested end to end.</div>
+    </div>
+    <div class="milestone">
+      <div class="num">02 · Extend</div>
+      <div class="title">Questions and permissions</div>
+      <div class="desc">OpenCode input requests became alertable events.</div>
+    </div>
+    <div class="milestone">
+      <div class="num">03 · Share</div>
+      <div class="title">Package and publish</div>
+      <div class="desc">Portable plugin, setup wizard, GitHub, zip, and docs.</div>
+    </div>
+    <div class="milestone">
+      <div class="num">04 · Refine</div>
+      <div class="title">Fix and control</div>
+      <div class="desc">Commands registered, Telegram off/on added, update path fixed.</div>
+    </div>
+  </div>
+  <div class="quote"><strong>The short version:</strong> what started as a personal completion alert became a versioned OpenCode plugin with a Telegram setup wizard, a published install path, and commands that work from any TUI session.</div>
+</div>
+
+<div class="section">
+  <span class="chapter-tag">Chapter 1 · November 24</span>
+  <h2>The starting point</h2>
+  <p>A local <code class="inline">task-alert</code> plugin already turned OpenCode task completion into a Windows toast, a chime, and a Telegram message. The first question was simple: is the notification path actually working?</p>
+
+  <h3>What was verified</h3>
+  <ul>
+    <li>Telegram <code class="inline">sendMessage</code> returned <strong>ok</strong>; the bot and chat were valid.</li>
+    <li>The PowerShell toast was accepted by Windows.</li>
+    <li>Both WAV files were valid 44.1 kHz, 16-bit mono PCM.</li>
+    <li>The plugin was registered and loaded by the TUI.</li>
+  </ul>
+
+  <h3>The next request: “When it asks me something”</h3>
+  <p>Task completion was not enough. The notifier also needed to alert when OpenCode asks a question or requests permission. Two events made that possible:</p>
+  <table>
+    <thead><tr><th>OpenCode event</th><th>Meaning</th><th>Alert</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">form.created</code></td><td>A <code class="inline">question</code> tool form with <code class="inline">metadata.kind: "question"</code></td><td>❓ Question</td></tr>
+      <tr><td><code class="inline">permission.asked</code></td><td>An approval request with action and resources</td><td>🔐 Permission</td></tr>
+    </tbody>
+  </table>
+  <p>The implementation added a new <code class="inline">attention.wav</code> cue, per-request lock files, and tests for both events. The same alert path now covers completion, interruption, failure, questions, and permissions.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-date">Nov 24 · Foundation</div>
+      <div class="tl-title">The local alert pipeline was proven</div>
+      <div class="tl-text">Toast, chime, Telegram, and plugin loading all worked. The focus moved from “does it work?” to “how do we make it useful and shareable?”</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">Nov 24 · Extension</div>
+      <div class="tl-title">Questions and permissions joined the event set</div>
+      <div class="tl-text">Live tests confirmed a question form and a permission prompt each produced a toast, chime, and Telegram message.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <span class="chapter-tag">Chapter 2 · Packaging</span>
+  <h2>Making it shareable</h2>
+  <p>The goal changed from “works on my PC” to “someone else can install it in one command and connect their own Telegram bot.” That required removing personal paths, making the package portable, and adding a credential wizard.</p>
+
+  <div class="final-grid">
+    <div class="panel">
+      <h3>Package decisions</h3>
+      <ul>
+        <li>Two parts: a no-op server plugin so <code class="inline">opencode plugin add</code> works, and the real TUI plugin.</li>
+        <li>Paths resolved from the home directory and the package location, not <code class="inline">C:/Users/...</code>.</li>
+        <li>Built-in OpenCode chimes by default; users can override them.</li>
+        <li>Native Windows toast; OpenCode attention notifications on macOS and Linux.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Credential flow</h3>
+      <ul>
+        <li><code class="inline">/notifier</code> prompts for a bot token.</li>
+        <li>Telegram <code class="inline">getMe</code> validates the token.</li>
+        <li><code class="inline">getUpdates</code> finds the chat after the user presses Start.</li>
+        <li>A test message confirms delivery, then the config is saved with restricted permissions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Published</h3>
+  <p>Version <strong>1.0.0</strong> went to GitHub with a README, a PDF installation guide, and an offline zip. The repo became the single source for both install methods:</p>
+  <pre><span class="prompt">$</span> opencode plugin add github:towfiqueemrose/opencode-notifier#main</pre>
+  <p class="small muted">The <code class="inline">#main</code> suffix was added later so updates follow the branch instead of staying pinned to the first installed commit.</p>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box">
+        <div class="label">Input</div>
+        <div class="title">OpenCode events</div>
+        <div class="sub">execution, forms, permissions</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box accent">
+        <div class="label">Core</div>
+        <div class="title">TUI plugin</div>
+        <div class="sub">dedupe, formatting, config</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box indigo">
+        <div class="label">Output</div>
+        <div class="title">Toast + chime</div>
+        <div class="sub">Windows or OpenCode attention</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box amber">
+        <div class="label">Output</div>
+        <div class="title">Telegram</div>
+        <div class="sub">one-way notification</div>
+      </div>
+    </div>
+    <div class="arch-caption">The server part is deliberately empty. It exists so package installation works; the TUI part owns all user-facing behavior.</div>
+  </div>
+</div>
+
+<div class="section">
+  <span class="chapter-tag">Chapter 3 · The command bug</span>
+  <h2>When the command did not appear</h2>
+  <p>After the GitHub install, alerts worked, but typing <code class="inline">/task-alert-setup</code> showed <strong>“No matching commands.”</strong> The plugin was installed and the TUI part was loaded, so this was not a Telegram or package problem.</p>
+
+  <h3>Diagnosis</h3>
+  <ul>
+    <li>The plugin list showed the package.</li>
+    <li>A live question still produced a toast, chime, and Telegram message.</li>
+    <li>Therefore the TUI part was loaded; only the keymap commands were missing.</li>
+  </ul>
+
+  <h3>The fix</h3>
+  <p>The keymap layer was registering commands with no explicit scope and no palette visibility, and the primary slash names were long and hyphenated. The fix:</p>
+  <ul>
+    <li>Set <code class="inline">mode: "global"</code> on the keymap layer.</li>
+    <li>Add <code class="inline">palette: true</code> and <code class="inline">suggested: true</code>.</li>
+    <li>Use short primary commands: <code class="inline">/notifier</code> and <code class="inline">/notifier-test</code>.</li>
+    <li>Keep the old names as aliases.</li>
+  </ul>
+
+  <pre><span class="prompt">/</span>notifier
+<span class="prompt">/</span>notifier-test
+<span class="prompt">/</span>notifier-off
+<span class="prompt">/</span>notifier-on</pre>
+
+  <p>Version <strong>1.0.1</strong> shipped the fix. The TUI slash menu then showed the commands, and the setup wizard became reachable from the home screen and inside sessions.</p>
+
+  <div class="callout info">
+    <strong>Lesson learned</strong>
+    “The plugin is loaded” and “the command is registered” are different checks. A live event test proved the backend path, while the slash menu exposed the UI registration gap.
+  </div>
+</div>
+
+<div class="section">
+  <span class="chapter-tag">Chapter 4 · Control</span>
+  <h2>A reliable off switch</h2>
+  <p>The last request was control: users should be able to keep Telegram off without deleting their bot or losing the chat configuration. The result is a persisted <code class="inline">enabled</code> flag plus two explicit commands.</p>
+
+  <div class="final-grid">
+    <div class="panel">
+      <h3>Commands</h3>
+      <table>
+        <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">/notifier-off</code></td><td>Writes <code class="inline">"enabled": false</code>; keeps token and chat ID</td></tr>
+          <tr><td><code class="inline">/notifier-on</code></td><td>Writes <code class="inline">"enabled": true</code>; starts setup if needed</td></tr>
+          <tr><td><code class="inline">/notifier</code></td><td>Shows ON/OFF and offers off/on/reconfigure</td></tr>
+          <tr><td><code class="inline">/notifier-test</code></td><td>Verifies delivery and reports “off” when disabled</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Behavior</h3>
+      <ul>
+        <li>Toast and chime continue while Telegram is off.</li>
+        <li>The setting survives restarts.</li>
+        <li><code class="inline">"enabled": false</code> wins over environment credentials.</li>
+        <li><code class="inline">"telegram": false</code> in plugin options remains a hard kill switch.</li>
+        <li>Credentials are preserved, so turning it back on is one command.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Version <strong>1.0.2</strong> shipped the controls, and the install path moved to <code class="inline">#main</code> so updates do not stay pinned to an old commit. The README and PDF were updated with the off/on flow and the migration note for older bare GitHub installs.</p>
+
+  <h3>What the final product covers</h3>
+  <table>
+    <thead><tr><th>Event</th><th>Toast</th><th>Chime</th><th>Telegram</th></tr></thead>
+    <tbody>
+      <tr><td>Task completes</td><td>OpenCode Task Completed</td><td><code class="inline">done</code></td><td>✅</td></tr>
+      <tr><td>Task interrupted</td><td>OpenCode Task Interrupted</td><td><code class="inline">done</code></td><td>⏹</td></tr>
+      <tr><td>Task fails</td><td>OpenCode Task Failed</td><td><code class="inline">error</code></td><td>❌</td></tr>
+      <tr><td>Question asked</td><td>OpenCode Question</td><td><code class="inline">question</code></td><td>❓</td></tr>
+      <tr><td>Permission requested</td><td>OpenCode Permission Required</td><td><code class="inline">permission</code></td><td>🔐</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Problems and fixes</h2>
+  <table>
+    <thead><tr><th style="width: 32%">Problem</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Duplicate alerts with several TUI windows</td><td>Per-session and per-request lock files claim each alert once.</td></tr>
+      <tr><td>Telegram credential setup was manual</td><td>A TUI wizard validates the token, finds the chat, sends a test, and saves the config.</td></tr>
+      <tr><td>Slash commands did not appear</td><td>Global keymap mode, palette visibility, and short primary command names.</td></tr>
+      <tr><td>A bare GitHub install stayed pinned to an old commit</td><td>Use <code class="inline">#main</code>; old entries need one remove/add migration.</td></tr>
+      <tr><td>Environment credentials could override “off”</td><td>A saved <code class="inline">"enabled": false</code> now always wins.</td></tr>
+      <tr><td>Windows toast attribution</td><td>The native toast is accepted; Windows may label it as Windows PowerShell.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <h2>Version history</h2>
+  <table>
+    <thead><tr><th>Version</th><th>Milestone</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1.0.0</strong></td><td>Shareable package: portable TUI plugin, setup wizard, README, PDF, zip</td></tr>
+      <tr><td><strong>1.0.1</strong></td><td>Slash commands fixed and verified in the TUI</td></tr>
+      <tr><td><strong>1.0.2</strong></td><td>Telegram off/on controls, status menu, <code class="inline">#main</code> install path</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Lessons worth keeping</h2>
+  <div class="lesson-grid">
+    <div class="lesson">
+      <div class="n">01</div>
+      <div class="t">Test the surface users touch</div>
+      <div class="d">Backend events working did not mean the slash command existed. Test the command menu too.</div>
+    </div>
+    <div class="lesson">
+      <div class="n">02</div>
+      <div class="t">Make off mean off</div>
+      <div class="d">An off switch must beat environment overrides and survive restarts.</div>
+    </div>
+    <div class="lesson">
+      <div class="n">03</div>
+      <div class="t">Documentation is part of the feature</div>
+      <div class="d">Install, setup, update, migration, and troubleshooting belong in the README and PDF.</div>
+    </div>
+    <div class="lesson">
+      <div class="n">04</div>
+      <div class="t">Package semantics matter</div>
+      <div class="d">A bare GitHub entry pins a commit; <code class="inline">#main</code> follows the branch.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Where it is now</h2>
+  <div class="final-grid">
+    <div class="panel">
+      <h3>Install</h3>
+      <pre><span class="prompt">$</span> opencode plugin add github:towfiqueemrose/opencode-notifier#main</pre>
+      <p class="small muted">Restart the TUI after installing. Then:</p>
+      <pre><span class="prompt">/</span>notifier
+<span class="prompt">/</span>notifier-test</pre>
+      <p class="small muted">Turn Telegram off with <code class="inline">/notifier-off</code>; turn it back on with <code class="inline">/notifier-on</code>.</p>
+    </div>
+    <div class="panel">
+      <h3>Project</h3>
+      <ul>
+        <li>Repo: <a href="https://github.com/towfiqueemrose/opencode-notifier">github.com/towfiqueemrose/opencode-notifier</a></li>
+        <li>Latest release: <strong>v1.0.2</strong></li>
+        <li>Install guide: <code class="inline">docs/install-guide.pdf</code></li>
+        <li>Journey: <code class="inline">docs/journey.pdf</code></li>
+        <li>License: MIT</li>
+      </ul>
+      <div class="callout info" style="margin-bottom:0">
+        <strong>Security</strong>
+        Never share <code class="inline">telegram.json</code> or a bot token. Each user creates their own bot with @BotFather.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2>Final thought</h2>
+  <p>The project moved through four real layers: a working local alert, a better event set, a shareable package, and a usable control surface. The difficult parts were not the Telegram API or the toast — they were installation semantics, command registration, and making “off” behave the way a user expects.</p>
+  <p>That is the journey: a small personal convenience became a documented, versioned extension that someone else can install, configure, and turn off without touching a config file.</p>
+
+  <div class="footer">
+    <span><strong>OpenCode Notifier</strong> · Project journey · Nov 2026</span>
+    <span><a href="https://github.com/towfiqueemrose/opencode-notifier">github.com/towfiqueemrose/opencode-notifier</a></span>
+  </div>
+</div>
+
+</body>
+</html>

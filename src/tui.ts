@@ -208,7 +208,7 @@ export default Plugin.define({
       const settings = readTelegramSettings()
       const envToken = process.env.OPENCODE_TELEGRAM_TOKEN?.trim()
       const envChat = process.env.OPENCODE_TELEGRAM_CHAT_ID?.trim()
-      if (settings?.enabled === false && !envToken) return false
+      if (settings?.enabled === false) return false
       const token = envToken || settings?.token
       const chat = envChat || settings?.chat_id
       if (!token || !chat) return false
@@ -226,16 +226,10 @@ export default Plugin.define({
       return response.ok
     }
 
-    const saveTelegramSettings = (token: string, chat: string | number, botUsername?: string) => {
+    const writeTelegramSettings = (settings: TelegramSettings) => {
       mkdirSync(CONFIG_DIR, { recursive: true })
       const temp = `${TELEGRAM_CONFIG}.${process.pid}.tmp`
-      const payload: TelegramSettings = {
-        enabled: true,
-        token,
-        chat_id: chat,
-        ...(botUsername ? { bot_username: botUsername } : {}),
-      }
-      writeFileSync(temp, JSON.stringify(payload, null, 2) + "\n", { encoding: "utf8", mode: 0o600 })
+      writeFileSync(temp, JSON.stringify(settings, null, 2) + "\n", { encoding: "utf8", mode: 0o600 })
       renameSync(temp, TELEGRAM_CONFIG)
       try {
         chmodSync(TELEGRAM_CONFIG, 0o600)
@@ -260,6 +254,51 @@ export default Plugin.define({
           // The file still sits under the user profile.
         }
       }
+    }
+
+    const saveTelegramSettings = (token: string, chat: string | number, botUsername?: string) => {
+      writeTelegramSettings({
+        enabled: true,
+        token,
+        chat_id: chat,
+        ...(botUsername ? { bot_username: botUsername } : {}),
+      })
+    }
+
+    const telegramState = () => {
+      const settings = readTelegramSettings()
+      const envToken = process.env.OPENCODE_TELEGRAM_TOKEN?.trim()
+      const envChat = process.env.OPENCODE_TELEGRAM_CHAT_ID?.trim()
+      const fileConfigured = Boolean(settings?.token && settings?.chat_id)
+      const envConfigured = Boolean(envToken && envChat)
+      const blocked = options.telegram === false
+      const configured = fileConfigured || envConfigured
+      return {
+        settings,
+        fileConfigured,
+        envConfigured,
+        configured,
+        blocked,
+        enabled: !blocked && configured && settings?.enabled !== false,
+        bot: settings?.bot_username,
+      }
+    }
+
+    const disableTelegram = () => {
+      const existing = readTelegramSettings()
+      writeTelegramSettings({ ...(existing ?? {}), enabled: false })
+    }
+
+    const enableTelegram = () => {
+      if (options.telegram === false) return false
+      const existing = readTelegramSettings()
+      const envToken = process.env.OPENCODE_TELEGRAM_TOKEN?.trim()
+      const envChat = process.env.OPENCODE_TELEGRAM_CHAT_ID?.trim()
+      if ((existing?.token && existing?.chat_id) || (envToken && envChat)) {
+        writeTelegramSettings({ ...(existing ?? {}), enabled: true })
+        return true
+      }
+      return false
     }
 
     // Several TUI windows can be connected to the same server. Claim the
@@ -506,15 +545,67 @@ export default Plugin.define({
     }
 
     const setupTelegram = async () => {
-      const existing = readTelegramSettings()
-      if (existing?.token && existing?.chat_id) {
-        const reconfigure = await context.ui.dialog.confirm({
+      if (options.telegram === false) {
+        await context.ui.dialog.alert({
           title: "Telegram alerts",
-          message: `Telegram is already configured${existing.bot_username ? ` for @${existing.bot_username}` : ""}. Reconfigure it?`,
-          label: { confirm: "Reconfigure", cancel: "Keep current" },
+          message:
+            "Telegram is disabled by the plugin option telegram: false. Remove that option to enable Telegram.",
         })
-        if (!reconfigure) {
-          context.ui.toast.show({ title: "Telegram alerts", message: "Existing configuration kept.", variant: "success" })
+        return
+      }
+
+      const state = telegramState()
+      if (state.configured) {
+        const label = state.bot
+          ? `@${state.bot}`
+          : state.envConfigured
+            ? "environment credentials"
+            : "the saved chat"
+        const action = await context.ui.dialog.select<string>({
+          title: `Telegram alerts: ${state.enabled ? "ON" : "OFF"} (${label})`,
+          options: state.enabled
+            ? [
+                { title: "Keep alerts on", value: "keep", description: "No changes" },
+                {
+                  title: "Turn alerts off",
+                  value: "off",
+                  description: "Keep the bot and chat, stop sending",
+                },
+                {
+                  title: "Reconfigure bot",
+                  value: "setup",
+                  description: "Change the token or chat ID",
+                },
+              ]
+            : [
+                {
+                  title: "Turn alerts on",
+                  value: "on",
+                  description: "Resume Telegram delivery",
+                },
+                {
+                  title: "Reconfigure bot",
+                  value: "setup",
+                  description: "Change the token or chat ID",
+                },
+              ],
+        })
+        if (action === undefined || action === "keep") return
+        if (action === "off") {
+          disableTelegram()
+          context.ui.toast.show({
+            title: "OpenCode Notifier",
+            message: "Telegram alerts are off.",
+            variant: "success",
+          })
+          return
+        }
+        if (action === "on" && enableTelegram()) {
+          context.ui.toast.show({
+            title: "OpenCode Notifier",
+            message: "Telegram alerts are on.",
+            variant: "success",
+          })
           return
         }
       }
@@ -667,6 +758,21 @@ export default Plugin.define({
       })
     }
 
+    const runSetup = async () => {
+      try {
+        await setupTelegram()
+      } catch (error) {
+        log("setup-error", {
+          message: error instanceof Error ? error.message : String(error),
+        })
+        context.ui.toast.show({
+          title: "OpenCode Notifier",
+          message: "Setup failed. Check the notifier log and try again.",
+          variant: "warning",
+        })
+      }
+    }
+
     const stopSucceeded = context.data.on("session.execution.succeeded", (event) => {
       log("event", { type: "succeeded", sessionID: event.data.sessionID })
       void alertDone(event.data.sessionID)
@@ -701,21 +807,79 @@ export default Plugin.define({
       commands: [
         {
           id: "opencode-notifier.setup",
-          title: "Set up Telegram alerts",
+          title: "Telegram alert settings",
           group: "Notifier",
           palette: true,
           suggested: true,
           slash: { name: "notifier", aliases: ["notifier-setup", "task-alert-setup"] },
+          run: runSetup,
+        },
+        {
+          id: "opencode-notifier.off",
+          title: "Turn off Telegram alerts",
+          group: "Notifier",
+          palette: true,
+          slash: { name: "notifier-off", aliases: ["notifier-disable", "task-alert-off"] },
           run: async () => {
+            if (options.telegram === false) {
+              context.ui.toast.show({
+                title: "OpenCode Notifier",
+                message: "Telegram is disabled by plugin options.",
+                variant: "warning",
+              })
+              return
+            }
             try {
-              await setupTelegram()
+              disableTelegram()
+              context.ui.toast.show({
+                title: "OpenCode Notifier",
+                message: "Telegram alerts are off.",
+                variant: "success",
+              })
             } catch (error) {
-              log("setup-error", {
+              log("telegram-off-error", {
                 message: error instanceof Error ? error.message : String(error),
               })
               context.ui.toast.show({
                 title: "OpenCode Notifier",
-                message: "Setup failed. Check the notifier log and try again.",
+                message: "Could not turn Telegram off. Check the log.",
+                variant: "warning",
+              })
+            }
+          },
+        },
+        {
+          id: "opencode-notifier.on",
+          title: "Turn on Telegram alerts",
+          group: "Notifier",
+          palette: true,
+          slash: { name: "notifier-on", aliases: ["notifier-enable", "task-alert-on"] },
+          run: async () => {
+            if (options.telegram === false) {
+              context.ui.toast.show({
+                title: "OpenCode Notifier",
+                message: "Telegram is disabled by plugin options.",
+                variant: "warning",
+              })
+              return
+            }
+            try {
+              if (enableTelegram()) {
+                context.ui.toast.show({
+                  title: "OpenCode Notifier",
+                  message: "Telegram alerts are on.",
+                  variant: "success",
+                })
+                return
+              }
+              await runSetup()
+            } catch (error) {
+              log("telegram-on-error", {
+                message: error instanceof Error ? error.message : String(error),
+              })
+              context.ui.toast.show({
+                title: "OpenCode Notifier",
+                message: "Could not turn Telegram on. Check the log.",
                 variant: "warning",
               })
             }
@@ -759,6 +923,7 @@ export default Plugin.define({
               sound = result.sound
             }
 
+            const telegramEnabled = telegramState().enabled
             const telegram = await sendTelegram(
               `🧪 OpenCode notifier test\n\nDesktop toast, chime, and Telegram delivery are connected.\nProject: ${projectName()}\nTime: ${timeLabel()}`,
             )
@@ -767,7 +932,7 @@ export default Plugin.define({
               title: "OpenCode Notifier",
               message: `toast: ${showToast ? (toast ? "sent" : "failed") : "disabled"}, sound: ${
                 playSound ? (sound ? "played" : "failed") : "disabled"
-              }, telegram: ${telegram ? "sent" : "failed/disabled"}`,
+              }, telegram: ${telegram ? "sent" : telegramEnabled ? "failed" : "off"}`,
               variant: ok ? "success" : "warning",
             })
           },

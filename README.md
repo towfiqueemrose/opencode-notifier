@@ -35,14 +35,21 @@ needs your input.
    /notifier-test
    ```
 
+To turn Telegram off later, run `/notifier-off`. Turn it back on with
+`/notifier-on`.
+
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `/notifier` | Configure the Telegram bot token and chat |
+| `/notifier` | Show Telegram status; turn alerts off/on or reconfigure |
 | `/notifier-test` | Test toast, chime, and Telegram delivery |
+| `/notifier-off` | Turn Telegram off and keep the bot credentials |
+| `/notifier-on` | Turn Telegram back on, or start setup if needed |
 | `/notifier-setup`, `/task-alert-setup` | Aliases for `/notifier` |
 | `/notifiertest`, `/task-alert-test` | Aliases for `/notifier-test` |
+| `/notifier-disable`, `/task-alert-off` | Aliases for `/notifier-off` |
+| `/notifier-enable`, `/task-alert-on` | Aliases for `/notifier-on` |
 
 ## What it does
 
@@ -174,6 +181,25 @@ macOS and Linux it writes mode `0600`.
 **Never commit or share `telegram.json` or the bot token.** A token gives full
 control of the bot. Each person should create their own bot.
 
+## Turn Telegram off or on
+
+```text
+/notifier-off
+/notifier-on
+```
+
+`/notifier-off` writes `"enabled": false` to `telegram.json` and keeps the
+token, chat ID, and bot username. Toast and chime alerts keep working; only
+Telegram messages stop. The setting survives restarts.
+
+`/notifier-on` sets `"enabled": true`. If no credentials exist, it starts the
+setup wizard.
+
+A disabled file also wins over `OPENCODE_TELEGRAM_TOKEN` /
+`OPENCODE_TELEGRAM_CHAT_ID`, so the off switch is reliable. The install-level
+option `"telegram": false` is a hard kill switch and cannot be overridden from
+the TUI.
+
 ## Configuration
 
 The plugin works with its defaults; no manual configuration is required.
@@ -250,9 +276,10 @@ want to erase the credentials.
   TUI plugin is not always loaded by `/reload` alone.
 - **Telegram says `chat not found`:** open the bot and press **Start**, then
   run `/notifier` again.
-- **No Telegram messages at all:** check `telegram.json` exists and
-  `"enabled": true`; run `/notifier-test`. If you use environment variables,
-  confirm they are visible to the OpenCode process.
+- **No Telegram messages at all:** run `/notifier` to check whether alerts are
+  ON or OFF. Turn them on with `/notifier-on`, then run `/notifier-test`.
+  If you use environment variables, confirm they are visible to the OpenCode
+  process. A saved `"enabled": false` overrides environment credentials.
 - **No toast:** on Windows the toast comes from PowerShell, so Windows may
   attribute it to **Windows PowerShell**. Check Focus Assist and notification
   settings. On macOS/Linux the toast uses OpenCode's system notification.

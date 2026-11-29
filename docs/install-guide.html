@@ -303,7 +303,7 @@
   <h1>OpenCode Notifier</h1>
   <p class="subtitle">Desktop toast, attention chime, and Telegram messages when an OpenCode task finishes or needs your input.</p>
   <div class="meta">
-    <span class="pill">Version <strong>1.0.1</strong></span>
+    <span class="pill">Version <strong>1.0.2</strong></span>
     <span class="pill">Windows · macOS · Linux</span>
     <span class="pill">OpenCode 2.4+</span>
     <span class="pill"><a href="https://github.com/towfiqueemrose/opencode-notifier"><strong>github.com/towfiqueemrose/opencode-notifier</strong></a></span>
@@ -343,6 +343,7 @@
       <div><span>3</span> Run <code class="inline">/notifier-test</code></div>
     </div>
   </div>
+  <p class="small muted" style="margin-top: 8px;">Turn Telegram off later with <code class="inline">/notifier-off</code>; turn it back on with <code class="inline">/notifier-on</code>.</p>
 </div>
 
 <div class="section page-break">
@@ -476,7 +477,7 @@ OPENCODE_TELEGRAM_CHAT_ID=123456789</pre>
     <tbody>
       <tr><td>Telegram says <strong>chat not found</strong></td><td>Open the bot chat and press <strong>Start</strong>, then run <code class="inline">/notifier</code> again.</td></tr>
       <tr><td>Chat detection blocked by a webhook</td><td>Enter the chat ID manually in the wizard. Get it from <strong>@userinfobot</strong> in Telegram.</td></tr>
-      <tr><td>No Telegram messages</td><td>Check that <code class="inline">telegram.json</code> exists and has <code class="inline">"enabled": true</code>. Run <code class="inline">/notifier-test</code>.</td></tr>
+      <tr><td>No Telegram messages</td><td>Run <code class="inline">/notifier</code> to check whether alerts are ON or OFF. Use <code class="inline">/notifier-on</code> to resume, then <code class="inline">/notifier-test</code>.</td></tr>
       <tr><td>No toast</td><td>On Windows the toast comes from PowerShell and may be attributed to <strong>Windows PowerShell</strong>. Check Focus Assist and notification settings.</td></tr>
       <tr><td>No question or permission alert</td><td>Confirm the request happened while a TUI with the plugin was connected. Headless runs do not send these alerts.</td></tr>
       <tr><td>Plugin not loaded</td><td>Run <code class="inline">opencode plugin list</code>, restart OpenCode, and check <code class="inline">~/.local/share/opencode/log/opencode.log</code> for plugin errors.</td></tr>

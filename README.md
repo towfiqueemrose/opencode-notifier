@@ -13,7 +13,7 @@ needs your input.
 1. Install the plugin:
 
    ```sh
-   opencode plugin add github:towfiqueemrose/opencode-notifier
+   opencode plugin add github:towfiqueemrose/opencode-notifier#main
    ```
 
 2. Restart the OpenCode TUI.
@@ -78,11 +78,15 @@ two copies of the same plugin.
 ### Option 1: GitHub (recommended)
 
 ```sh
-opencode plugin add github:towfiqueemrose/opencode-notifier
+opencode plugin add github:towfiqueemrose/opencode-notifier#main
 ```
 
 Restart the OpenCode TUI after installing. A full restart is the reliable way
 to load a newly installed TUI plugin; `/reload` may not pick it up.
+
+The `#main` suffix follows the main branch and lets `opencode plugin update`
+pick up new releases. If you installed an earlier version with a bare
+`github:` entry, remove it once and add the `#main` entry.
 
 ### Option 2: Zip (offline)
 
@@ -120,11 +124,11 @@ You should see `opencode-notifier`. Then restart the TUI and try `/notifier`.
 ### Update
 
 ```sh
-opencode plugin update github:towfiqueemrose/opencode-notifier
+opencode plugin update github:towfiqueemrose/opencode-notifier#main
 ```
 
-Restart the TUI after updating. A bare GitHub entry stays on the installed
-commit until you update it.
+Restart the TUI after updating. The `#main` entry follows the main branch;
+OpenCode also checks it for updates in the background.
 
 ## Set up Telegram
 
@@ -223,7 +227,7 @@ string entry:
 {
   "plugins": [
     {
-      "package": "github:towfiqueemrose/opencode-notifier",
+      "package": "github:towfiqueemrose/opencode-notifier#main",
       "options": { "subagents": true, "debug": true }
     }
   ]
@@ -254,7 +258,7 @@ The shared package uses OpenCode's built-in chimes. If you already override
 Remove the GitHub install:
 
 ```sh
-opencode plugin remove github:towfiqueemrose/opencode-notifier
+opencode plugin remove github:towfiqueemrose/opencode-notifier#main
 ```
 
 For the zip install, delete:

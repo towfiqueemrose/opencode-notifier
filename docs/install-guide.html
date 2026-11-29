@@ -355,9 +355,9 @@
       <span class="tag">Recommended</span>
       <h3>A. Install from GitHub</h3>
       <p class="small">One command. Updates through OpenCode.</p>
-      <pre><span class="prompt">$</span> opencode plugin add github:towfiqueemrose/opencode-notifier</pre>
+      <pre><span class="prompt">$</span> opencode plugin add github:towfiqueemrose/opencode-notifier#main</pre>
       <p class="small muted">Restart OpenCode if <code class="inline">/notifier</code> is not available right away.</p>
-      <p class="small muted">Works on Windows, macOS, and Linux. Update later with <code class="inline">opencode plugin update</code>.</p>
+      <p class="small muted">Works on Windows, macOS, and Linux. The <code class="inline">#main</code> entry follows the latest release; update with <code class="inline">opencode plugin update</code>.</p>
     </div>
     <div class="card">
       <span class="tag">Offline</span>
@@ -481,6 +481,7 @@ OPENCODE_TELEGRAM_CHAT_ID=123456789</pre>
       <tr><td>No toast</td><td>On Windows the toast comes from PowerShell and may be attributed to <strong>Windows PowerShell</strong>. Check Focus Assist and notification settings.</td></tr>
       <tr><td>No question or permission alert</td><td>Confirm the request happened while a TUI with the plugin was connected. Headless runs do not send these alerts.</td></tr>
       <tr><td>Plugin not loaded</td><td>Run <code class="inline">opencode plugin list</code>, restart OpenCode, and check <code class="inline">~/.local/share/opencode/log/opencode.log</code> for plugin errors.</td></tr>
+      <tr><td>Installed before version 1.0.2</td><td>Remove the old bare <code class="inline">github:</code> entry once and add the <code class="inline">#main</code> entry. Then restart the TUI.</td></tr>
       <tr><td>Need details</td><td>Enable <code class="inline">"debug": true</code> in the plugin options and read <code class="inline">~/.config/opencode/opencode-notifier-debug.log</code>.</td></tr>
     </tbody>
   </table>
@@ -494,7 +495,7 @@ OPENCODE_TELEGRAM_CHAT_ID=123456789</pre>
 
   <h2>Disable or uninstall</h2>
   <p>Remove the GitHub install:</p>
-  <pre>opencode plugin remove opencode-notifier</pre>
+  <pre>opencode plugin remove github:towfiqueemrose/opencode-notifier#main</pre>
   <p class="small">For the zip install, delete the folder:</p>
   <pre>~/.config/opencode/plugins/opencode-notifier</pre>
   <p class="small">Your <code class="inline">telegram.json</code> is not deleted automatically. Remove it yourself if you want to erase the credentials.</p>

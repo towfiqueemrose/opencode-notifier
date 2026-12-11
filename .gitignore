@@ -2,5 +2,6 @@ node_modules/
 telegram.json
 opencode-notifier-debug.log
 *.zip
+docs/*.pdf
 .DS_Store
 Thumbs.db

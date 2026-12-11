@@ -35,8 +35,8 @@ needs your input.
    /notifier-test
    ```
 
-To turn Telegram off later, run `/notifier-off`. Turn it back on with
-`/notifier-on`.
+To turn Telegram off later, run `/telegram-notify-off`. Turn it back on with
+`/telegram-notify-on`.
 
 ## Commands
 
@@ -44,12 +44,12 @@ To turn Telegram off later, run `/notifier-off`. Turn it back on with
 | --- | --- |
 | `/notifier` | Show Telegram status; turn alerts off/on or reconfigure |
 | `/notifier-test` | Test toast, chime, and Telegram delivery |
-| `/notifier-off` | Turn Telegram off and keep the bot credentials |
-| `/notifier-on` | Turn Telegram back on, or start setup if needed |
+| `/telegram-notify-off` | Turn Telegram off and keep the bot credentials |
+| `/telegram-notify-on` | Turn Telegram back on, or start setup if needed |
 | `/notifier-setup`, `/task-alert-setup` | Aliases for `/notifier` |
 | `/notifiertest`, `/task-alert-test` | Aliases for `/notifier-test` |
-| `/notifier-disable`, `/task-alert-off` | Aliases for `/notifier-off` |
-| `/notifier-enable`, `/task-alert-on` | Aliases for `/notifier-on` |
+| `/telegram-notify-disable` | Alias for `/telegram-notify-off` |
+| `/telegram-notify-enable` | Alias for `/telegram-notify-on` |
 
 ## What it does
 
@@ -188,16 +188,16 @@ control of the bot. Each person should create their own bot.
 ## Turn Telegram off or on
 
 ```text
-/notifier-off
-/notifier-on
+/telegram-notify-off
+/telegram-notify-on
 ```
 
-`/notifier-off` writes `"enabled": false` to `telegram.json` and keeps the
-token, chat ID, and bot username. Toast and chime alerts keep working; only
+`/telegram-notify-off` writes `"enabled": false` to `telegram.json` and keeps
+the token, chat ID, and bot username. Toast and chime alerts keep working; only
 Telegram messages stop. The setting survives restarts.
 
-`/notifier-on` sets `"enabled": true`. If no credentials exist, it starts the
-setup wizard.
+`/telegram-notify-on` sets `"enabled": true`. If no credentials exist, it
+starts the setup wizard.
 
 A disabled file also wins over `OPENCODE_TELEGRAM_TOKEN` /
 `OPENCODE_TELEGRAM_CHAT_ID`, so the off switch is reliable. The install-level
@@ -281,9 +281,10 @@ want to erase the credentials.
 - **Telegram says `chat not found`:** open the bot and press **Start**, then
   run `/notifier` again.
 - **No Telegram messages at all:** run `/notifier` to check whether alerts are
-  ON or OFF. Turn them on with `/notifier-on`, then run `/notifier-test`.
-  If you use environment variables, confirm they are visible to the OpenCode
-  process. A saved `"enabled": false` overrides environment credentials.
+  ON or OFF. Turn them on with `/telegram-notify-on`, then run
+  `/notifier-test`. If you use environment variables, confirm they are visible
+  to the OpenCode process. A saved `"enabled": false` overrides environment
+  credentials.
 - **No toast:** on Windows the toast comes from PowerShell, so Windows may
   attribute it to **Windows PowerShell**. Check Focus Assist and notification
   settings. On macOS/Linux the toast uses OpenCode's system notification.

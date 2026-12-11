@@ -819,7 +819,7 @@ export default Plugin.define({
           title: "Turn off Telegram alerts",
           group: "Notifier",
           palette: true,
-          slash: { name: "notifier-off", aliases: ["notifier-disable", "task-alert-off"] },
+          slash: { name: "telegram-notify-off", aliases: ["telegram-notify-disable"] },
           run: async () => {
             if (options.telegram === false) {
               context.ui.toast.show({
@@ -853,7 +853,7 @@ export default Plugin.define({
           title: "Turn on Telegram alerts",
           group: "Notifier",
           palette: true,
-          slash: { name: "notifier-on", aliases: ["notifier-enable", "task-alert-on"] },
+          slash: { name: "telegram-notify-on", aliases: ["telegram-notify-enable"] },
           run: async () => {
             if (options.telegram === false) {
               context.ui.toast.show({
